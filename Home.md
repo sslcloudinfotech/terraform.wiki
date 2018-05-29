@@ -1,117 +1,43 @@
-Background
-The cfn-nag tool looks for patterns in CloudFormation templates that may indicate insecure infrastructure. Roughly speaking it will look for:
+AWS Arsenal
 
-IAM rules that are too permissive (wildcards)
-Security group rules that are too permissive (wildcards)
-Access logs that aren't enabled
-Encryption that isn't enabled
-For more background on the tool, please see:
+Discovery:
 
-Finding Security Problems Early in the Development Process of a CloudFormation Template with "cfn-nag"
+Generate a report of all S3 buckets for an account: https://github.com/bear/s3scan
 
-Installation
-Presuming Ruby 2.2.x is installed, installation is just a matter of:
+Find open S3 buckets: https://github.com/sa7mon/S3Scanner
 
-gem install cfn-nag
-Pipeline
-To run cfn_nag as an action in CodePipeline, you can deploy via the AWS Serverless Application Repository.
+Generate Network Diagrams: https://github.com/duo-labs/cloudmapper
 
-Usage
-Pretty simple to execute:
+Cred Scanner: https://github.com/disruptops/cred_scanner
 
-cfn_nag_scan --input-path <path to cloudformation json>
-The path can be a directory or a particular template. If it is a directory, all *.json, *.template, *.yml and *.yaml files underneath there recursively will be processed.
+Tools:
 
-The default output format is free-form text, but json output can be selected with the --output-format json flag.
+Disable Access Keys after X days; https://github.com/te-papa/aws-key-disabler
 
-Optionally, a --debug flag will dump information about the internals of rule loading.
+Secrets Management; https://github.com/awslabs/git-secrets
 
-Run with --help for a full listing of supported switches.
+Least Privilege: https://github.com/Netflix/repokid
 
-To see a list of all the rules the cfn-nag currently supports, there is a command-line utility that will dump them to stdout:
+Resource Counter: https://github.com/disruptops/resource-counter
 
-cfn_nag_rules
-Results
-The results are dumped to stdout
-A failing violation will return a non-zero exit code.
-A warning will return a zero/success exit code.
-A fatal violation stops analysis (per file) because the template is malformed in some severe way
-Rule Suppression
-In the event that there is a rule that you want to suppress, a cfn_nag Metadata key can be added to the affected resource to tell cfn_nag to not raise a failure or warning for that rule.
+IAM Access Advisor: https://github.com/Netflix-Skunkworks/aardvark
 
-For example, if you are setting up a public-facing ELB that's open to inbound connections from the internet with resources like the following:
+Auditing:
 
-public_alb.yaml
+Scout2: https://github.com/nccgroup/Scout2
 
-# Partial template
-PublicAlbSecurityGroup:
-  Properties:
-    GroupDescription: 'Security group for a public Application Load Balancer'
-    VpcId:
-      Ref: vpc
-  Type: AWS::EC2::SecurityGroup
-PublicAlbSecurityGroupHttpIngress:
-  Properties:
-    CidrIp: 0.0.0.0/0
-    FromPort: 80
-    GroupId:
-      Ref: PublicAlbSecurityGroup
-    IpProtocol: tcp
-    ToPort: 80
-  Type: AWS::EC2::SecurityGroupIngress
-cfn_nag will raise warnings like the following:
+Prowler: https://github.com/toniblyx/prowler
 
-$ cfn_nag_scan -i public_alb.yaml
-------------------------------------------------------------
-public_alb.yaml
-------------------------------------------------------------------------------------------------------------------------
-| WARN W9
-|
-| Resources: ["PublicAlbSecurityGroup"]
-|
-| Security Groups found with ingress cidr that is not /32
-------------------------------------------------------------
-| WARN W2
-|
-| Resources: ["PublicAlbSecurityGroup"]
-|
-| Security Groups found with cidr open to world on ingress.  This should never be true on instance.  Permissible on ELB
+cfn-nag: https://github.com/stelligent/cfn_nag
 
-Failures count: 0
-Warnings count: 2
-By adding the metadata, these warnings can be suppressed:
+Policy changes & Insecure config: https://github.com/Netflix/security_monkey
 
-public_alb_with_suppression.yaml
+Policy & Encryption; https://github.com/capitalone/cloud-custodian
 
-# Partial template
-PublicAlbSecurityGroup:
-  Properties:
-    GroupDescription: 'Security group for a public Application Load Balancer'
-    VpcId:
-      Ref: vpc
-  Type: AWS::EC2::SecurityGroup
-  Metadata:
-    cfn_nag:
-      rules_to_suppress:
-        - id: W9
-          reason: "This is a public facing ELB and ingress from the internet should be permitted."
-        - id: W2
-          reason: "This is a public facing ELB and ingress from the internet should be permitted."
-PublicAlbSecurityGroupHttpIngress:
-  Properties:
-    CidrIp: 0.0.0.0/0
-    FromPort: 80
-    GroupId:
-      Ref: PublicAlbSecurityGroup
-    IpProtocol: tcp
-    ToPort: 80
-  Type: AWS::EC2::SecurityGroupIngress
-$ cfn_nag_scan -i public_alb_with_suppression.yaml
-------------------------------------------------------------
-public_alb_with_supression.yaml
-------------------------------------------------------------
-Failures count: 0
-Warnings count: 0
-Development
-New Rules
-To author new rules for your own use and/or community contribution, see migration.md for details.
+Training:
+
+http://flaws.cloud/
+
+Offensive:
+
+AWS Attack Library; https://github.com/carnal0wnage/weirdAAL/wiki
